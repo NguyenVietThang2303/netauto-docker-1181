@@ -1,0 +1,4 @@
+# Giữ xuống dòng LF: start.sh, Dockerfile, .py, .yaml chạy trong container Linux
+* text=auto eol=lf
+*.png binary
+*.jpg binary
