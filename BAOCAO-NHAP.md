@@ -20,13 +20,13 @@ Loopback: R1 10.111.81.1/32, R2 10.111.81.2/32, R3 10.111.81.3/32.
 
 ## Hướng dẫn chạy
 
-Các lệnh dùng PowerShell trên Windows. `$LASTEXITCODE` là mã thoát của lệnh vừa chạy, tương đương `echo $?` trên macOS và Linux: 0 là thành công, khác 0 là lỗi.
+Các lệnh chạy trong Ubuntu (WSL) trên Windows. `echo $?` in mã thoát của lệnh vừa chạy: 0 là thành công, khác 0 là lỗi.
 
 ### Bước 1. Đặt mật khẩu và dựng mô hình
 
-```powershell
-cd C:\Users\USER\netauto-docker-1181
-$env:NET_PASS = '<mật khẩu nhóm tự chọn>'
+```bash
+cd /mnt/c/Users/USER/netauto-docker-1181
+export NET_PASS='<mật khẩu nhóm tự chọn>'
 docker compose up -d --build
 docker compose ps
 ```
@@ -36,7 +36,7 @@ docker compose ps
 
 ### Bước 2. Kiểm tra route ban đầu
 
-```powershell
+```bash
 docker compose exec h1 ip route
 docker compose exec r1 ip route
 ```
@@ -46,7 +46,7 @@ docker compose exec r1 ip route
 
 ### Bước 3. Xem trước cấu hình
 
-```powershell
+```bash
 docker compose exec netauto python deploy.py --dry-run
 ```
 
@@ -55,7 +55,7 @@ docker compose exec netauto python deploy.py --dry-run
 
 ### Bước 4. Sao lưu
 
-```powershell
+```bash
 docker compose exec netauto python backup.py
 ```
 
@@ -64,11 +64,11 @@ docker compose exec netauto python backup.py
 
 ### Bước 5. Đẩy cấu hình, chạy hai lần
 
-```powershell
+```bash
 docker compose exec netauto python deploy.py
-$LASTEXITCODE
+echo $?
 docker compose exec netauto python deploy.py
-$LASTEXITCODE
+echo $?
 ```
 
 - **Ra kết quả gì:** Không có dòng `[FAIL]`, mã thoát 0 cả hai lần.
@@ -76,9 +76,9 @@ $LASTEXITCODE
 
 ### Bước 6. Kiểm tra và lưu
 
-```powershell
+```bash
 docker compose exec netauto python verify.py --save
-$LASTEXITCODE
+echo $?
 ```
 
 - **Ra kết quả gì:** 18 mục `[PASS]`, `RESULT: PASS`, 3 dòng lưu cấu hình, mã thoát 0. Vài lần thử đầu có thể FAIL.
@@ -86,7 +86,7 @@ $LASTEXITCODE
 
 ### Bước 7. Thử từ máy trạm h1
 
-```powershell
+```bash
 docker compose exec h1 ping -c 3 10.111.181.74
 docker compose exec h1 wget -qO- http://10.111.181.138
 docker compose exec h1 traceroute -n 10.111.181.138
@@ -97,10 +97,10 @@ docker compose exec h1 traceroute -n 10.111.181.138
 
 ### Bước 8. Ca cố ý sai
 
-```powershell
+```bash
 # Sửa lan của r3 trong scripts/inventory.yaml thành 10.111.181.192/26, lưu file
 docker compose exec netauto python verify.py
-$LASTEXITCODE
+echo $?
 # Sửa lại thành 10.111.181.128/26, lưu file, chạy lại verify.py
 ```
 
@@ -109,7 +109,7 @@ $LASTEXITCODE
 
 ### Bước 9. D1: đứt link L13
 
-```powershell
+```bash
 docker compose exec h1 ping 10.111.181.138      # để chạy ở cửa sổ khác
 docker network disconnect da3-1181_l13 da3-1181-r1-1
 docker compose exec r1 vtysh -c "show ip ospf neighbor"
@@ -121,7 +121,7 @@ docker compose exec h1 traceroute -n 10.111.181.138
 
 ### Bước 10. D2: tạo lại R1
 
-```powershell
+```bash
 docker compose up -d --force-recreate --no-deps r1
 docker compose exec r1 vtysh -c "show running-config"
 docker compose exec netauto python backup.py
@@ -130,11 +130,11 @@ docker compose exec netauto python verify.py --save
 ```
 
 - **Ra kết quả gì:** R1 mất `router ospf`, sau đó `RESULT: PASS` trong khoảng 27 giây kể từ lệnh `backup.py`.
-- **Tại sao:** Cấu hình nằm trong container nên tạo lại là mất. Inventory và template giúp dựng lại tự động. Cửa sổ PowerShell phải còn biến `NET_PASS`.
+- **Tại sao:** Cấu hình nằm trong container nên tạo lại là mất. Inventory và template giúp dựng lại tự động. Cửa sổ Ubuntu phải còn biến `NET_PASS`.
 
 ### Bước 11. D3: treo R2
 
-```powershell
+```bash
 docker compose exec h1 ping 10.111.181.74       # để chạy ở cửa sổ khác
 docker pause da3-1181-r2-1
 docker compose exec r1 vtysh -c "show ip ospf neighbor"   # lặp lại tới khi mất R2
@@ -770,6 +770,19 @@ Thời gian phát hiện được đo bằng cách hỏi `show ip ospf neighbor`
 | Số gói ping mất | 0 trên 104 (h1 → srv3) | không đo | 29 trên 75 (h1 → h2) |
 | Thời gian khôi phục bằng tự động hóa | không áp dụng | khoảng 26,7 giây | không áp dụng (OSPF tự khôi phục) |
 
+Bảng trên và các output bên dưới là của lần chạy lúc 17:06 đến 17:14. Nhóm đã chạy lại và chụp ảnh lúc 20:13 đến 20:23, kết quả như sau:
+
+| Đại lượng | Lần 17:06 | Lần chạy lại có ảnh |
+|---|---|---|
+| D1: gói ping mất | 0 trên 104 | 0 trên 79 |
+| D1: R1 phát hiện | khoảng 1,7 giây | không ghi giờ |
+| D2: khôi phục, tính từ `backup.py` | khoảng 26,7 giây | khoảng 32 giây, PASS ở lần thử thứ 3 |
+| D3: R1 phát hiện | khoảng 35,2 giây | 34 giây |
+| D3: gói ping mất | 29 trên 75 | 146 trên 226 |
+| D3: `verify.py` PASS sau khi unpause | khoảng 32 giây | 27 giây |
+
+Lần chạy lại mất nhiều gói hơn ở D3 vì R2 bị treo 160 giây, còn lần 17:06 chỉ khoảng 43 giây.
+
 ### D1 - Đứt link L13
 
 Lệnh gây sự cố: `docker network disconnect da3-1181_l13 da3-1181-r1-1`
@@ -1011,6 +1024,6 @@ round-trip min/avg/max = 0.110/0.256/0.821 ms
 |---|---|---|
 | 7 container | `docker compose ps` | Phần A |
 | Kiểm tra PASS | `docker compose exec netauto python verify.py` | Phần C, mục 2 |
-| Ca cố ý sai | `Get-Content -Encoding utf8 evidence\C-verify-fail.txt -Tail 25` | Phần C, mục 3 |
+| Ca cố ý sai | `tail -n 25 evidence/C-verify-fail.txt` | Phần C, mục 3 |
 | Ping, web, traceroute | Ba lệnh ở bước 7 | Phần C, mục 4 |
-| Traceroute khi đứt L13 | `Get-Content evidence\D1-traceroute-after.txt` | Phần D, D1 |
+| Traceroute khi đứt L13 | `cat evidence/D1-traceroute-after.txt` | Phần D, D1 |
