@@ -1,0 +1,37 @@
+# Dữ liệu của 3 router - Nhóm 1181 (K = 1181, X = 11, Y = 81)
+#   host      địa chỉ mgmt, netauto SSH vào đây (không chạy OSPF)
+#   hostname  tên router, khớp với hostname trong compose.yaml
+#   loopback  địa chỉ /32 trên interface lo, cũng là router ID của OSPF
+#   lan       mạng LAN của router
+#   links     các link tới router khác; neighbor là router ở đầu bên kia
+routers:
+  r1:
+    host: 172.20.81.11
+    hostname: R1-1181
+    loopback: 10.111.81.1
+    lan: 10.111.181.0/26
+    links:
+      - network: 10.11.81.0/29      # l12
+        neighbor: r2
+      - network: 10.11.81.8/29      # l13
+        neighbor: r3
+  r2:
+    host: 172.20.81.12
+    hostname: R2-1181
+    loopback: 10.111.81.2
+    lan: 10.111.181.64/26
+    links:
+      - network: 10.11.81.0/29      # l12
+        neighbor: r1
+      - network: 10.11.81.16/29     # l23
+        neighbor: r3
+  r3:
+    host: 172.20.81.13
+    hostname: R3-1181
+    loopback: 10.111.81.3
+    lan: 10.111.181.128/26
+    links:
+      - network: 10.11.81.8/29      # l13
+        neighbor: r1
+      - network: 10.11.81.16/29     # l23
+        neighbor: r2
