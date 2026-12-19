@@ -25,7 +25,7 @@ services:
   r2:
     build: ./router     #image router của lab, không sửa 
     image: da3-1181-router:1.0
-    hostname: R2-1181   #FRR lấy tên này làm tên router -> dấu nhắc R1-1181#
+    hostname: R2-1181   #FRR lấy tên này làm tên router -> dấu nhắc R2-1181#
     cap_add: [NET_ADMIN, NET_RAW, SYS_ADMIN]  #FRR cần để ghi route vào kernel
     sysctls:
       net.ipv4.ip_forward: 1    # cho kernel chuyển tiếp gói tin (data plane)

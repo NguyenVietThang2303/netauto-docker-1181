@@ -1,0 +1,9 @@
+PING 10.111.181.74 (10.111.181.74): 56 data bytes
+64 bytes from 10.111.181.74: seq=0 ttl=62 time=0.480 ms
+64 bytes from 10.111.181.74: seq=1 ttl=62 time=0.188 ms
+64 bytes from 10.111.181.74: seq=2 ttl=62 time=0.206 ms
+
+--- 10.111.181.74 ping statistics ---
+3 packets transmitted, 3 packets received, 0% packet loss
+round-trip min/avg/max = 0.188/0.291/0.480 ms
+exit code: 0
