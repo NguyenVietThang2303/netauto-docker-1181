@@ -1,0 +1,4 @@
+﻿10.11.81.0/29 dev eth3 proto kernel scope link src 10.11.81.1 
+10.11.81.8/29 dev eth0 proto kernel scope link src 10.11.81.9 
+10.111.181.0/26 dev eth1 proto kernel scope link src 10.111.181.1 
+172.20.81.0/24 dev eth2 proto kernel scope link src 172.20.81.11 

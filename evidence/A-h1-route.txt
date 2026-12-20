@@ -1,0 +1,2 @@
+﻿default via 10.111.181.1 dev eth0 
+10.111.181.0/26 dev eth0 scope link  src 10.111.181.10 

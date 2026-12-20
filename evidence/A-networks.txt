@@ -1,0 +1,13 @@
+﻿NETWORK ID     NAME                                       DRIVER    SCOPE
+7c50f16b2333   53xmeo1ssmakflr9x0qg_file_upload_default   bridge    local
+00fc586c6f30   bridge                                     bridge    local
+3eed48288b84   da3-1181_l12                               bridge    local
+b853903d28a8   da3-1181_l13                               bridge    local
+f46d1545562b   da3-1181_l23                               bridge    local
+e0191f2ec1af   da3-1181_lan1                              bridge    local
+44b9c56aa710   da3-1181_lan2                              bridge    local
+95170078a466   da3-1181_lan3                              bridge    local
+894fda8b6c59   da3-1181_mgmt                              bridge    local
+0f7c4d72388c   host                                       host      local
+120713587d62   none                                       null      local
+28e674044885   wikistock_app_network                      bridge    local

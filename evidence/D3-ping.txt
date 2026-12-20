@@ -1,0 +1,51 @@
+PING 10.111.181.74 (10.111.181.74): 56 data bytes
+64 bytes from 10.111.181.74: seq=0 ttl=62 time=0.277 ms
+64 bytes from 10.111.181.74: seq=1 ttl=62 time=0.255 ms
+64 bytes from 10.111.181.74: seq=2 ttl=62 time=0.447 ms
+64 bytes from 10.111.181.74: seq=3 ttl=62 time=0.221 ms
+64 bytes from 10.111.181.74: seq=4 ttl=62 time=0.270 ms
+64 bytes from 10.111.181.74: seq=5 ttl=62 time=0.208 ms
+64 bytes from 10.111.181.74: seq=6 ttl=62 time=0.244 ms
+64 bytes from 10.111.181.74: seq=7 ttl=62 time=0.244 ms
+64 bytes from 10.111.181.74: seq=8 ttl=62 time=0.209 ms
+64 bytes from 10.111.181.74: seq=9 ttl=62 time=0.390 ms
+64 bytes from 10.111.181.74: seq=10 ttl=62 time=0.198 ms
+64 bytes from 10.111.181.74: seq=11 ttl=62 time=0.480 ms
+64 bytes from 10.111.181.74: seq=12 ttl=62 time=0.253 ms
+64 bytes from 10.111.181.74: seq=13 ttl=62 time=0.139 ms
+64 bytes from 10.111.181.74: seq=14 ttl=62 time=0.255 ms
+64 bytes from 10.111.181.74: seq=15 ttl=62 time=0.272 ms
+64 bytes from 10.111.181.74: seq=16 ttl=62 time=0.158 ms
+64 bytes from 10.111.181.74: seq=17 ttl=62 time=0.244 ms
+64 bytes from 10.111.181.74: seq=18 ttl=62 time=0.130 ms
+64 bytes from 10.111.181.74: seq=19 ttl=62 time=0.143 ms
+64 bytes from 10.111.181.74: seq=20 ttl=62 time=0.240 ms
+64 bytes from 10.111.181.74: seq=21 ttl=62 time=0.255 ms
+64 bytes from 10.111.181.74: seq=22 ttl=62 time=0.243 ms
+64 bytes from 10.111.181.74: seq=23 ttl=62 time=0.253 ms
+64 bytes from 10.111.181.74: seq=24 ttl=62 time=0.250 ms
+64 bytes from 10.111.181.74: seq=25 ttl=62 time=0.248 ms
+64 bytes from 10.111.181.74: seq=26 ttl=62 time=0.160 ms
+64 bytes from 10.111.181.74: seq=27 ttl=62 time=0.219 ms
+64 bytes from 10.111.181.74: seq=28 ttl=62 time=0.213 ms
+64 bytes from 10.111.181.74: seq=29 ttl=62 time=0.167 ms
+64 bytes from 10.111.181.74: seq=30 ttl=62 time=0.216 ms
+64 bytes from 10.111.181.74: seq=31 ttl=62 time=0.185 ms
+64 bytes from 10.111.181.74: seq=32 ttl=62 time=0.225 ms
+64 bytes from 10.111.181.74: seq=33 ttl=62 time=0.367 ms
+64 bytes from 10.111.181.74: seq=34 ttl=62 time=0.131 ms
+64 bytes from 10.111.181.74: seq=35 ttl=62 time=0.428 ms
+64 bytes from 10.111.181.74: seq=36 ttl=62 time=0.382 ms
+64 bytes from 10.111.181.74: seq=37 ttl=62 time=0.283 ms
+64 bytes from 10.111.181.74: seq=38 ttl=62 time=0.226 ms
+64 bytes from 10.111.181.74: seq=39 ttl=62 time=0.110 ms
+64 bytes from 10.111.181.74: seq=69 ttl=62 time=0.821 ms
+64 bytes from 10.111.181.74: seq=70 ttl=62 time=0.185 ms
+64 bytes from 10.111.181.74: seq=71 ttl=62 time=0.269 ms
+64 bytes from 10.111.181.74: seq=72 ttl=62 time=0.204 ms
+64 bytes from 10.111.181.74: seq=73 ttl=62 time=0.255 ms
+64 bytes from 10.111.181.74: seq=74 ttl=62 time=0.224 ms
+
+--- 10.111.181.74 ping statistics ---
+75 packets transmitted, 46 packets received, 38% packet loss
+round-trip min/avg/max = 0.110/0.256/0.821 ms

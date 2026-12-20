@@ -1,0 +1,132 @@
+R1-1181: saved 12 lines to backups/R1-1181-20261219-101158.cfg
+R2-1181: saved 24 lines to backups/R2-1181-20261219-101158.cfg
+R3-1181: saved 24 lines to backups/R3-1181-20261219-101158.cfg
+========== R1-1181: configuration ==========
+interface lo
+ ip address 10.111.81.1/32
+exit
+router ospf
+ ospf router-id 10.111.81.1
+ network 10.111.81.1/32 area 0
+ network 10.111.181.0/26 area 0
+ network 10.11.81.0/29 area 0
+ network 10.11.81.8/29 area 0
+exit
+---------- R1-1181: router output ----------
+ configure terminal
+R1-1181(config)#  interface lo
+R1-1181(config-if)#  ip address 10.111.81.1/32
+R1-1181(config-if)# exit
+R1-1181(config)# router ospf
+R1-1181(config-router)#  ospf router-id 10.111.81.1
+R1-1181(config-router)#  network 10.111.81.1/32 area 0
+R1-1181(config-router)#  network 10.111.181.0/26 area 0
+R1-1181(config-router)#  network 10.11.81.0/29 area 0
+R1-1181(config-router)#  network 10.11.81.8/29 area 0
+R1-1181(config-router)# exit
+R1-1181(config)#  end
+R1-1181# 
+========== R2-1181: configuration ==========
+interface lo
+ ip address 10.111.81.2/32
+exit
+router ospf
+ ospf router-id 10.111.81.2
+ network 10.111.81.2/32 area 0
+ network 10.111.181.64/26 area 0
+ network 10.11.81.0/29 area 0
+ network 10.11.81.16/29 area 0
+exit
+---------- R2-1181: router output ----------
+ configure terminal
+R2-1181(config)#  interface lo
+R2-1181(config-if)#  ip address 10.111.81.2/32
+R2-1181(config-if)# exit
+R2-1181(config)# router ospf
+R2-1181(config-router)#  ospf router-id 10.111.81.2
+For this router-id change to take effect, use "clear ip ospf process" command
+R2-1181(config-router)#  network 10.111.81.2/32 area 0
+R2-1181(config-router)#  network 10.111.181.64/26 area 0
+R2-1181(config-router)#  network 10.11.81.0/29 area 0
+R2-1181(config-router)#  network 10.11.81.16/29 area 0
+R2-1181(config-router)# exit
+R2-1181(config)#  end
+R2-1181# 
+========== R3-1181: configuration ==========
+interface lo
+ ip address 10.111.81.3/32
+exit
+router ospf
+ ospf router-id 10.111.81.3
+ network 10.111.81.3/32 area 0
+ network 10.111.181.128/26 area 0
+ network 10.11.81.8/29 area 0
+ network 10.11.81.16/29 area 0
+exit
+---------- R3-1181: router output ----------
+ configure terminal
+R3-1181(config)#  interface lo
+R3-1181(config-if)#  ip address 10.111.81.3/32
+R3-1181(config-if)# exit
+R3-1181(config)# router ospf
+R3-1181(config-router)#  ospf router-id 10.111.81.3
+For this router-id change to take effect, use "clear ip ospf process" command
+R3-1181(config-router)#  network 10.111.81.3/32 area 0
+R3-1181(config-router)#  network 10.111.181.128/26 area 0
+R3-1181(config-router)#  network 10.11.81.8/29 area 0
+R3-1181(config-router)#  network 10.11.81.16/29 area 0
+R3-1181(config-router)# exit
+R3-1181(config)#  end
+R3-1181# 
+
+##### Lần 1/8
+========== R1-1181 ==========
+[PASS] R1-1181 hostname: R1-1181
+[FAIL] R1-1181 neighbor Full: [], cần ['10.111.81.2', '10.111.81.3']
+[FAIL] R1-1181 route OSPF tới loopback của R2-1181: 10.111.81.2/32
+[FAIL] R1-1181 route OSPF tới LAN của R2-1181: 10.111.181.64/26
+[FAIL] R1-1181 route OSPF tới loopback của R3-1181: 10.111.81.3/32
+[FAIL] R1-1181 route OSPF tới LAN của R3-1181: 10.111.181.128/26
+========== R2-1181 ==========
+[PASS] R2-1181 hostname: R2-1181
+[PASS] R2-1181 neighbor Full: ['10.111.81.1', '10.111.81.3'], cần ['10.111.81.1', '10.111.81.3']
+[PASS] R2-1181 route OSPF tới loopback của R1-1181: 10.111.81.1/32
+[PASS] R2-1181 route OSPF tới LAN của R1-1181: 10.111.181.0/26
+[PASS] R2-1181 route OSPF tới loopback của R3-1181: 10.111.81.3/32
+[PASS] R2-1181 route OSPF tới LAN của R3-1181: 10.111.181.128/26
+========== R3-1181 ==========
+[PASS] R3-1181 hostname: R3-1181
+[PASS] R3-1181 neighbor Full: ['10.111.81.1', '10.111.81.2'], cần ['10.111.81.1', '10.111.81.2']
+[PASS] R3-1181 route OSPF tới loopback của R1-1181: 10.111.81.1/32
+[PASS] R3-1181 route OSPF tới LAN của R1-1181: 10.111.181.0/26
+[PASS] R3-1181 route OSPF tới loopback của R2-1181: 10.111.81.2/32
+[PASS] R3-1181 route OSPF tới LAN của R2-1181: 10.111.181.64/26
+Chưa đạt, đợi 10 giây...
+
+##### Lần 2/8
+========== R1-1181 ==========
+[PASS] R1-1181 hostname: R1-1181
+[PASS] R1-1181 neighbor Full: ['10.111.81.2', '10.111.81.3'], cần ['10.111.81.2', '10.111.81.3']
+[PASS] R1-1181 route OSPF tới loopback của R2-1181: 10.111.81.2/32
+[PASS] R1-1181 route OSPF tới LAN của R2-1181: 10.111.181.64/26
+[PASS] R1-1181 route OSPF tới loopback của R3-1181: 10.111.81.3/32
+[PASS] R1-1181 route OSPF tới LAN của R3-1181: 10.111.181.128/26
+========== R2-1181 ==========
+[PASS] R2-1181 hostname: R2-1181
+[PASS] R2-1181 neighbor Full: ['10.111.81.1', '10.111.81.3'], cần ['10.111.81.1', '10.111.81.3']
+[PASS] R2-1181 route OSPF tới loopback của R1-1181: 10.111.81.1/32
+[PASS] R2-1181 route OSPF tới LAN của R1-1181: 10.111.181.0/26
+[PASS] R2-1181 route OSPF tới loopback của R3-1181: 10.111.81.3/32
+[PASS] R2-1181 route OSPF tới LAN của R3-1181: 10.111.181.128/26
+========== R3-1181 ==========
+[PASS] R3-1181 hostname: R3-1181
+[PASS] R3-1181 neighbor Full: ['10.111.81.1', '10.111.81.2'], cần ['10.111.81.1', '10.111.81.2']
+[PASS] R3-1181 route OSPF tới loopback của R1-1181: 10.111.81.1/32
+[PASS] R3-1181 route OSPF tới LAN của R1-1181: 10.111.181.0/26
+[PASS] R3-1181 route OSPF tới loopback của R2-1181: 10.111.81.2/32
+[PASS] R3-1181 route OSPF tới LAN của R2-1181: 10.111.181.64/26
+
+RESULT: PASS
+[PASS] R1-1181 lưu cấu hình
+[PASS] R2-1181 lưu cấu hình
+[PASS] R3-1181 lưu cấu hình
