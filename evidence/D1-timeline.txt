@@ -1,0 +1,10 @@
+##### D1 - dut link L13 (gio laptop)
+17:06:19.679 R1 neighbor Full truoc su co: 10.111.81.2 10.111.81.3 
+17:06:19.923 bat dau ping h1 -> srv3
+== su co: date +%T = 17:06:26
+17:06:26.187 chay: docker network disconnect da3-1181_l13 da3-1181-r1-1
+17:06:26.931 lenh disconnect xong
+17:06:28.025 R1 khong con neighbor R3 (con: 10.111.81.2 ) sau 1686 ms
+17:07:05.498 R3 khong con neighbor R1 (con: 10.111.81.2 ) sau 39144 ms
+17:08:05.473 noi lai L13: that bai, Docker bao trung route 10.11.81.8/29 ma R1 hoc qua R2
+17:11:37.916 xoa route roi thu lai: van that bai vi FRR cai lai route; L13 duoc khoi phuc khi tao lai R1 o D2

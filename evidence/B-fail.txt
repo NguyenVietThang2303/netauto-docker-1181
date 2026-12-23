@@ -1,0 +1,30 @@
+##### Ca loi co chu dich: sua 'network' cua LAN thanh 'netwrk' trong ban sao template
+========== R1-1181: configuration ==========
+interface lo
+ ip address 10.111.81.1/32
+exit
+router ospf
+ ospf router-id 10.111.81.1
+ network 10.111.81.1/32 area 0
+ netwrk 10.111.181.0/26 area 0
+ network 10.11.81.0/29 area 0
+ network 10.11.81.8/29 area 0
+exit
+---------- R1-1181: router output ----------
+ configure terminal
+R1-1181(config)#  interface lo
+R1-1181(config-if)#  ip address 10.111.81.1/32
+R1-1181(config-if)# exit
+R1-1181(config)# router ospf
+R1-1181(config-router)#  ospf router-id 10.111.81.1
+For this router-id change to take effect, use "clear ip ospf process" command
+R1-1181(config-router)#  network 10.111.81.1/32 area 0
+R1-1181(config-router)#  netwrk 10.111.181.0/26 area 0
+% Unknown command:  netwrk 10.111.181.0/26 area 0
+R1-1181(config-router)#  network 10.11.81.0/29 area 0
+R1-1181(config-router)#  network 10.11.81.8/29 area 0
+R1-1181(config-router)# exit
+R1-1181(config)#  end
+R1-1181# 
+[FAIL] R1-1181: % Unknown command:  netwrk 10.111.181.0/26 area 0
+exit code: 1

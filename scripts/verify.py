@@ -1,124 +1,103 @@
-"""Verify all routers against inventory: hostname, Full OSPF neighbors, and OSPF routes.
+"""Kiểm tra mạng theo inventory: hostname, neighbor OSPF, route tới loopback và LAN.
 
-Retries up to 8 times (10 seconds apart) because OSPF needs ~40 seconds to converge.
-Exits with code 0 on RESULT: PASS, or 1 on RESULT: FAIL.
-With --save, saves running-config on all routers only when the result is PASS.
+OSPF cần khoảng 40 giây để hội tụ nên script thử lại nhiều lần.
+Mã thoát: 0 khi RESULT: PASS, 1 khi RESULT: FAIL.
+--save: lưu cấu hình trên các router, chỉ khi kết quả là PASS.
 """
-import re
 import sys
 import time
 
 from netmiko import ConnectHandler
+from netmiko.exceptions import (
+    NetmikoAuthenticationException,
+    NetmikoTimeoutException,
+    ReadTimeout,
+)
 
 from devices import connection, load_routers
 
-ATTEMPTS = 8
-DELAY_SECONDS = 10
-save = "--save" in sys.argv
+ATTEMPTS = 8      # 8 lần x 10 giây
+WAIT = 10
+SSH_ERRORS = (NetmikoTimeoutException, NetmikoAuthenticationException, ReadTimeout)
 routers = load_routers()
 
 
-def full_neighbor_ids(neighbor_output):
-    """Return sorted list of OSPF router IDs in Full state."""
-    ids = []
-    for line in neighbor_output.splitlines():
-        parts = line.split()
-        if len(parts) >= 3 and re.match(r"^\d+\.\d+\.\d+\.\d+$", parts[0]):
-            if "Full/" in parts[2] or parts[2] == "Full":
-                ids.append(parts[0])
-    return sorted(ids)
+def report(ok, text):
+    print(f"[{'PASS' if ok else 'FAIL'}] {text}")
+    return ok
 
 
-def has_active_ospf_route(route_output, prefix):
-    """Return True if an active OSPF route (line starting with 'O>') exists for prefix."""
-    for line in route_output.splitlines():
-        stripped = line.strip()
-        if stripped.startswith("O>") and f" {prefix} " in f" {stripped} ":
-            return True
-    return False
+def full_neighbors(output):
+    """Router ID của các neighbor ở trạng thái Full."""
+    rows = [line.split() for line in output.splitlines()]
+    return {row[0] for row in rows if len(row) > 2 and row[2].startswith("Full")}
 
 
-def check_once():
-    all_ok = True
-    for name, info in routers.items():
-        expected_hostname = info["hostname"]
-        expected_neighbors = sorted(
-            routers[link["peer"]]["loopback"] for link in info["links"]
-        )
-        print(f"========== {expected_hostname} ==========")
-        try:
-            with ConnectHandler(**connection(info)) as conn:
-                actual_hostname = conn.find_prompt().strip().rstrip("#>").strip()
-                neighbors_raw = conn.send_command("show ip ospf neighbor")
-                routes_raw = conn.send_command("show ip route ospf")
-        except Exception as exc:
-            print(f"[FAIL] {expected_hostname} SSH connection error: {exc}")
-            all_ok = False
+def ospf_routes(output):
+    """Các dải mạng học qua OSPF và đang được dùng (dòng bắt đầu bằng O>)."""
+    return {line.split()[1] for line in output.splitlines() if line.startswith("O>")}
+
+
+def check_router(name, info):
+    label = info["hostname"]
+    print(f"========== {label} ==========")
+    try:
+        with ConnectHandler(**connection(info)) as conn:
+            hostname = conn.find_prompt().rstrip("#>")
+            neighbors = full_neighbors(conn.send_command("show ip ospf neighbor"))
+            routes = ospf_routes(conn.send_command("show ip route ospf"))
+    except SSH_ERRORS as error:
+        return report(False, f"{label} SSH: {type(error).__name__}")
+
+    results = [report(hostname == label, f"{label} hostname: {hostname}")]
+
+    # So router ID chứ không chỉ đếm: đủ số lượng nhưng sai router vẫn là FAIL
+    expected = {routers[link["neighbor"]]["loopback"] for link in info["links"]}
+    results.append(report(
+        neighbors == expected,
+        f"{label} neighbor Full: {sorted(neighbors)}, cần {sorted(expected)}",
+    ))
+
+    for other, other_info in routers.items():
+        if other == name:
             continue
+        for kind, prefix in (("loopback", f"{other_info['loopback']}/32"),
+                             ("LAN", other_info["lan"])):
+            results.append(report(
+                prefix in routes,
+                f"{label} route OSPF tới {kind} của {other_info['hostname']}: {prefix}",
+            ))
+    return all(results)
 
-        # 1. Hostname check
-        host_ok = actual_hostname == expected_hostname
-        all_ok = all_ok and host_ok
-        print(f"[{'PASS' if host_ok else 'FAIL'}] {expected_hostname} hostname: {actual_hostname}")
 
-        # 2. Full OSPF neighbor router-ID check
-        actual_neighbors = full_neighbor_ids(neighbors_raw)
-        nbr_ok = actual_neighbors == expected_neighbors
-        all_ok = all_ok and nbr_ok
-        print(
-            f"[{'PASS' if nbr_ok else 'FAIL'}] {expected_hostname} neighbor Full: "
-            f"{actual_neighbors}, cần {expected_neighbors}"
-        )
-
-        # 3. Active OSPF routes to other routers' loopback and LAN
-        for other, other_info in routers.items():
-            if other == name:
-                continue
-            other_host = other_info["hostname"]
-            lo_prefix = f"{other_info['loopback']}/32"
-            lan_prefix = other_info["lan"]
-
-            lo_ok = has_active_ospf_route(routes_raw, lo_prefix)
-            all_ok = all_ok and lo_ok
-            print(
-                f"[{'PASS' if lo_ok else 'FAIL'}] {expected_hostname} route OSPF tới "
-                f"loopback của {other_host}: {lo_prefix}"
-            )
-
-            lan_ok = has_active_ospf_route(routes_raw, lan_prefix)
-            all_ok = all_ok and lan_ok
-            print(
-                f"[{'PASS' if lan_ok else 'FAIL'}] {expected_hostname} route OSPF tới "
-                f"LAN của {other_host}: {lan_prefix}"
-            )
-
-    return all_ok
+def check_all():
+    # Dùng danh sách để luôn kiểm tra đủ các router, kể cả khi router đầu đã FAIL
+    return all([check_router(name, info) for name, info in routers.items()])
 
 
 def save_all():
-    print("\nSaving configuration on all routers...")
-    for name, info in routers.items():
-        hostname = info["hostname"]
-        with ConnectHandler(**connection(info)) as conn:
-            output = conn.save_config()
-        print(f"{hostname}: saved ({output.strip().splitlines()[-1] if output.strip() else 'OK'})")
+    results = []
+    for info in routers.values():
+        try:
+            with ConnectHandler(**connection(info)) as conn:
+                saved = "[OK]" in conn.save_config()
+        except SSH_ERRORS:
+            saved = False
+        results.append(report(saved, f"{info['hostname']} lưu cấu hình"))
+    return all(results)
 
 
 passed = False
 for attempt in range(1, ATTEMPTS + 1):
     print(f"\n##### Lần {attempt}/{ATTEMPTS}")
-    if check_once():
-        passed = True
+    passed = check_all()
+    if passed:
         break
     if attempt < ATTEMPTS:
-        print(f"Not ready yet, waiting {DELAY_SECONDS} seconds...")
-        time.sleep(DELAY_SECONDS)
+        print(f"Chưa đạt, đợi {WAIT} giây...")
+        time.sleep(WAIT)
 
-if passed:
-    print("\nRESULT: PASS")
-    if save:
-        save_all()
-    sys.exit(0)
-else:
-    print("\nRESULT: FAIL")
-    sys.exit(1)
+print(f"\nRESULT: {'PASS' if passed else 'FAIL'}")
+if passed and "--save" in sys.argv:
+    passed = save_all()
+sys.exit(0 if passed else 1)

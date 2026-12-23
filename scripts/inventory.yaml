@@ -1,9 +1,9 @@
-# Đồ án 3 - Inventory cho Nhóm 1181 (K=1181, X=11, Y=81)
-# host: địa chỉ mgmt mà script SSH vào
-# hostname: tên router (khớp khóa hostname trong compose.yaml)
-# loopback: địa chỉ loopback (/32) kiêm OSPF router-id
-# lan: dải mạng LAN nối với máy trạm của router
-# links: danh sách các link nối sang router láng giềng
+# Dữ liệu của 3 router - Nhóm 1181 (K = 1181, X = 11, Y = 81)
+#   host      địa chỉ mgmt, netauto SSH vào đây (không chạy OSPF)
+#   hostname  tên router, khớp với hostname trong compose.yaml
+#   loopback  địa chỉ /32 trên interface lo, cũng là router ID của OSPF
+#   lan       mạng LAN của router
+#   links     các link tới router khác; neighbor là router ở đầu bên kia
 routers:
   r1:
     host: 172.20.81.11
@@ -11,27 +11,27 @@ routers:
     loopback: 10.111.81.1
     lan: 10.111.181.0/26
     links:
-      - subnet: 10.11.81.0/29
-        peer: r2
-      - subnet: 10.11.81.8/29
-        peer: r3
+      - network: 10.11.81.0/29      # l12
+        neighbor: r2
+      - network: 10.11.81.8/29      # l13
+        neighbor: r3
   r2:
     host: 172.20.81.12
     hostname: R2-1181
     loopback: 10.111.81.2
     lan: 10.111.181.64/26
     links:
-      - subnet: 10.11.81.0/29
-        peer: r1
-      - subnet: 10.11.81.16/29
-        peer: r3
+      - network: 10.11.81.0/29      # l12
+        neighbor: r1
+      - network: 10.11.81.16/29     # l23
+        neighbor: r3
   r3:
     host: 172.20.81.13
     hostname: R3-1181
     loopback: 10.111.81.3
     lan: 10.111.181.128/26
     links:
-      - subnet: 10.11.81.8/29
-        peer: r1
-      - subnet: 10.11.81.16/29
-        peer: r2
+      - network: 10.11.81.8/29      # l13
+        neighbor: r1
+      - network: 10.11.81.16/29     # l23
+        neighbor: r2

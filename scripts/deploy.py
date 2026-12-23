@@ -1,7 +1,7 @@
-"""Build each router's FRR config from inventory + template and push it without saving.
+"""Sinh cấu hình OSPF từ inventory + template rồi đẩy xuống từng router.
 
-Run with --dry-run to print the generated configurations without connecting.
-Exits with code 1 immediately if any router returns an error line starting with '%'.
+--dry-run: chỉ in cấu hình, không kết nối.
+Script không lưu cấu hình; việc lưu do verify.py --save làm khi kết quả PASS.
 """
 import sys
 
@@ -15,20 +15,19 @@ env = Environment(loader=FileSystemLoader("templates"), trim_blocks=True, lstrip
 template = env.get_template("frr.j2")
 
 for name, info in load_routers().items():
-    hostname = info.get("hostname", name)
     config = template.render(**info)
-    print(f"========== {hostname}: configuration ==========")
+    print(f"========== {info['hostname']}: configuration ==========")
     print(config)
     if dry_run:
         continue
-
     with ConnectHandler(**connection(info)) as conn:
         output = conn.send_config_set(config.splitlines())
-    print(f"---------- {hostname}: router output ----------")
+    print(f"---------- {info['hostname']}: router output ----------")
     print(output)
 
-    for line in output.splitlines():
-        stripped = line.strip()
-        if stripped.startswith("%"):
-            print(f"[FAIL] {hostname}: {stripped}")
-            sys.exit(1)
+    # Router báo lỗi bằng dòng bắt đầu bằng %: dừng ngay, không làm router sau
+    errors = [line for line in output.splitlines() if line.startswith("%")]
+    if errors:
+        for line in errors:
+            print(f"[FAIL] {info['hostname']}: {line}")
+        sys.exit(1)

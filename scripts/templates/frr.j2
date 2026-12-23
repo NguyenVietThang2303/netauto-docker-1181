@@ -6,6 +6,6 @@ router ospf
  network {{ loopback }}/32 area 0
  network {{ lan }} area 0
 {% for link in links %}
- network {{ link.subnet }} area 0
+ network {{ link.network }} area 0
 {% endfor %}
 exit
