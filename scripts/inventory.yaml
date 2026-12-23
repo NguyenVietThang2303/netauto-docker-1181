@@ -1,24 +1,37 @@
-# Lab inventory: one entry per router.
-#   host           management IP that the scripts connect to
-#   loopback       loopback address configured in Part B
-#   ospf_networks  networks advertised into OSPF area 0 in Part B
+# Đồ án 3 - Inventory cho Nhóm 1181 (K=1181, X=11, Y=81)
+# host: địa chỉ mgmt mà script SSH vào
+# hostname: tên router (khớp khóa hostname trong compose.yaml)
+# loopback: địa chỉ loopback (/32) kiêm OSPF router-id
+# lan: dải mạng LAN nối với máy trạm của router
+# links: danh sách các link nối sang router láng giềng
 routers:
   r1:
-    host: 172.30.10.11
-    loopback: 1.1.1.1
-    ospf_networks:
-      - 10.0.12.0/24
+    host: 172.20.81.11
+    hostname: R1-1181
+    loopback: 10.111.81.1
+    lan: 10.111.181.0/26
+    links:
+      - subnet: 10.11.81.0/29
+        peer: r2
+      - subnet: 10.11.81.8/29
+        peer: r3
   r2:
-    host: 172.30.10.12
-    loopback: 2.2.2.2
-    ospf_networks:
-      - 10.0.12.0/24
-
-# Part C: NETCONF device (Netopeer2). It stores configuration, it does not route.
-netconf:
-  nc1:
-    host: 172.30.10.20
-    interfaces:
-      - name: lo1
-        ip: 1.1.1.1
-        prefix: 32
+    host: 172.20.81.12
+    hostname: R2-1181
+    loopback: 10.111.81.2
+    lan: 10.111.181.64/26
+    links:
+      - subnet: 10.11.81.0/29
+        peer: r1
+      - subnet: 10.11.81.16/29
+        peer: r3
+  r3:
+    host: 172.20.81.13
+    hostname: R3-1181
+    loopback: 10.111.81.3
+    lan: 10.111.181.128/26
+    links:
+      - subnet: 10.11.81.8/29
+        peer: r1
+      - subnet: 10.11.81.16/29
+        peer: r2
