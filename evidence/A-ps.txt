@@ -1,0 +1,8 @@
+﻿NAME                 IMAGE                  COMMAND                  SERVICE   CREATED          STATUS          PORTS
+da3-1181-h1-1        alpine:3.20            "sh -c 'ip route rep…"   h1        53 minutes ago   Up 53 minutes   
+da3-1181-h2-1        alpine:3.20            "sh -c 'ip route rep…"   h2        53 minutes ago   Up 53 minutes   
+da3-1181-netauto-1   da3-1181-netauto:1.0   "sleep infinity"         netauto   53 minutes ago   Up 53 minutes   
+da3-1181-r1-1        da3-1181-router:1.0    "sh -c 'ip route del…"   r1        53 minutes ago   Up 53 minutes   22/tcp
+da3-1181-r2-1        da3-1181-router:1.0    "sh -c 'ip route del…"   r2        53 minutes ago   Up 53 minutes   22/tcp
+da3-1181-r3-1        da3-1181-router:1.0    "sh -c 'ip route del…"   r3        53 minutes ago   Up 53 minutes   22/tcp
+da3-1181-srv3-1      nginx:1.27-alpine      "/docker-entrypoint.…"   srv3      53 minutes ago   Up 53 minutes   80/tcp

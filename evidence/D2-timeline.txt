@@ -1,0 +1,9 @@
+##### D2 - tai trien khai R1 (gio laptop)
+== su co: date +%T = 17:11:51
+17:11:51.398 chay: docker compose up -d --force-recreate --no-deps r1
+17:11:54.608 R1 tao lai xong, ma thoat 0
+17:11:56.674 da luu running-config cua R1 truoc khi deploy
+17:11:56.988 bat dau quy trinh: backup.py
+17:12:00.982 backup.py ma thoat 0
+17:12:05.422 deploy.py ma thoat 0
+17:12:23.720 verify.py --save ma thoat 0; thoi gian khoi phuc 26746 ms
