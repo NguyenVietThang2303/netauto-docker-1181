@@ -1,0 +1,26 @@
+
+##### Lần 1/8
+========== R1-1181 ==========
+[PASS] R1-1181 hostname: R1-1181
+[PASS] R1-1181 neighbor Full: ['10.111.81.2', '10.111.81.3'], cần ['10.111.81.2', '10.111.81.3']
+[PASS] R1-1181 route OSPF tới loopback của R2-1181: 10.111.81.2/32
+[PASS] R1-1181 route OSPF tới LAN của R2-1181: 10.111.181.64/26
+[PASS] R1-1181 route OSPF tới loopback của R3-1181: 10.111.81.3/32
+[PASS] R1-1181 route OSPF tới LAN của R3-1181: 10.111.181.128/26
+========== R2-1181 ==========
+[PASS] R2-1181 hostname: R2-1181
+[PASS] R2-1181 neighbor Full: ['10.111.81.1', '10.111.81.3'], cần ['10.111.81.1', '10.111.81.3']
+[PASS] R2-1181 route OSPF tới loopback của R1-1181: 10.111.81.1/32
+[PASS] R2-1181 route OSPF tới LAN của R1-1181: 10.111.181.0/26
+[PASS] R2-1181 route OSPF tới loopback của R3-1181: 10.111.81.3/32
+[PASS] R2-1181 route OSPF tới LAN của R3-1181: 10.111.181.128/26
+========== R3-1181 ==========
+[PASS] R3-1181 hostname: R3-1181
+[PASS] R3-1181 neighbor Full: ['10.111.81.1', '10.111.81.2'], cần ['10.111.81.1', '10.111.81.2']
+[PASS] R3-1181 route OSPF tới loopback của R1-1181: 10.111.81.1/32
+[PASS] R3-1181 route OSPF tới LAN của R1-1181: 10.111.181.0/26
+[PASS] R3-1181 route OSPF tới loopback của R2-1181: 10.111.81.2/32
+[PASS] R3-1181 route OSPF tới LAN của R2-1181: 10.111.181.64/26
+
+RESULT: PASS
+exit code: 0

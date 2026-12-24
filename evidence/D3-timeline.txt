@@ -1,0 +1,13 @@
+##### D3 - control plane cua R2 bi treo (gio laptop)
+17:12:42.704 R1 neighbor Full truoc su co: 10.111.81.2 10.111.81.3 
+17:12:43.886 bat dau ping h1 -> h2
+== su co: date +%T = 17:12:49
+17:12:49.963 chay: docker pause da3-1181-r2-1
+17:12:51.146 pause xong
+17:13:25.436 R1 khong con neighbor R2 (con: 10.111.81.3 ) sau 35236 ms
+17:13:25.456 R3 khong con neighbor R2 sau 35260 ms
+== R1 route toi LAN2 khi R2 bi treo: []
+17:13:32.845 chay: docker unpause da3-1181-r2-1
+17:13:33.524 unpause xong
+17:13:56.228 h1 ping h2 thong lai sau 23113 ms
+17:14:05.019 verify.py sau khi unpause: ma thoat 0
